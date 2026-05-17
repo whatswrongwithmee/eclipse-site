@@ -1,0 +1,76 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body { background: #0a0a0a; color: #fff; }
+body { -webkit-font-smoothing: antialiased; }
+::selection { background: rgba(255,255,255,0.2); }
+
+/* hero card eclipse fade into black */
+.hero-mask {
+  -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, #000 26%);
+          mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, #000 26%);
+}
+
+/* landing hero eclipse soft radial fade */
+.landing-hero-mask {
+  -webkit-mask-image: radial-gradient(ellipse 70% 65% at 48% 50%, #000 55%, rgba(0,0,0,0) 92%);
+          mask-image: radial-gradient(ellipse 70% 65% at 48% 50%, #000 55%, rgba(0,0,0,0) 92%);
+}
+
+/* landing hero — wider, softer bleed straight into the page bg */
+.hero-bleed {
+  -webkit-mask-image:
+    radial-gradient(ellipse 55% 75% at 65% 50%, #000 35%, rgba(0,0,0,0) 80%);
+          mask-image:
+    radial-gradient(ellipse 55% 75% at 65% 50%, #000 35%, rgba(0,0,0,0) 80%);
+  opacity: 0.85;
+}
+
+/* logo glyph: white ring with crescent occluder */
+.logo-glyph::after {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: 50%;
+  background: #0a0a0a;
+  transform: translate(40%, -10%);
+  width: 80%; height: 110%;
+}
+
+/* leverage slider */
+.lev-slider {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 4px;
+  border-radius: 999px;
+  outline: none;
+  cursor: pointer;
+  background: linear-gradient(to right,
+    #fff 0%, #fff var(--lev-fill, 11%),
+    rgba(255,255,255,0.10) var(--lev-fill, 11%), rgba(255,255,255,0.10) 100%);
+}
+.lev-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%; background: #fff;
+  border: 4px solid #0a0a0a;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.5);
+  cursor: grab;
+}
+.lev-slider::-moz-range-thumb {
+  width: 18px; height: 18px;
+  border-radius: 50%; background: #fff;
+  border: 4px solid #0a0a0a;
+  box-shadow: 0 0 0 1px rgba(255,255,255,0.5);
+  cursor: grab;
+}
+
+/* number input — strip arrows */
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+input[type=number] { -moz-appearance: textfield; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hero-drift, .animate-hero-haze, .animate-hero-pulse, .animate-twinkle {
+    animation: none !important;
+  }
+}

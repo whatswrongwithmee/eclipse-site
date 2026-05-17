@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Eclipse — Event</title>
+<meta name="viewport" content="width=1440" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *,*::before,*::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #0a0a0a; color: #fff;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-weight: 400; font-size: 14px; line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input { font-family: inherit; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111114;
+    --surface-2: #161618;
+    --line: rgba(255,255,255,0.07);
+    --line-2: rgba(255,255,255,0.10);
+    --muted: rgba(255,255,255,0.55);
+    --muted-2: rgba(255,255,255,0.40);
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+
+  .page { max-width: 1280px; margin: 0 auto; padding: 16px 24px 40px; }
+
+  /* TOP BAR — slim version */
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 0 22px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 14px;
+    letter-spacing: 0.32em; font-weight: 500; font-size: 13px;
+  }
+  .logo-icon {
+    width: 26px; height: 26px; flex: none;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.85);
+    position: relative; overflow: hidden;
+  }
+  .logo-icon::after {
+    content: ''; position: absolute; inset: 0;
+    border-radius: 50%; background: #0a0a0a;
+    transform: translate(40%,-10%); width: 80%; height: 110%;
+  }
+  .top-right {
+    display: flex; gap: 22px; align-items: center;
+    font-size: 12px; letter-spacing: 0.18em; font-weight: 500;
+  }
+  .top-right a { color: rgba(255,255,255,0.85); transition: color .18s; }
+  .top-right a:hover { color: #fff; }
+
+  /* BACK LINK */
+  .back {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--muted); font-size: 13px;
+    margin-bottom: 18px;
+    transition: color .18s;
+  }
+  .back:hover { color: #fff; }
+
+  /* HEADER */
+  .ev-header {
+    display: grid; grid-template-columns: 1fr auto; gap: 28px;
+    align-items: end; margin-bottom: 24px;
+  }
+  .ev-tag {
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .ev-question {
+    margin: 0;
+    font-size: 30px;
+    line-height: 1.18;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    max-width: 760px;
+  }
+  .ev-desc {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 12px 0 0;
+    max-width: 760px;
+  }
+  .ev-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+    text-align: right;
+  }
+  .stat-label {
+    color: var(--muted);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .stat-val {
+    font-size: 22px; font-weight: 500;
+    letter-spacing: -0.01em;
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-val.up { color: var(--green); }
+  .stat-val.down { color: var(--red); }
+
+  /* MAIN GRID */
+  .main { display: grid; grid-template-columns: 1fr 360px; gap: 16px; align-items: start; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+
+  /* CHART CARD */
+  .chart-card { padding: 22px 24px; }
+  .chart-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .chart-title { font-size: 15px; font-weight: 500; }
+  .chart-tabs {
+    display: flex; gap: 4px;
+    background: var(--surface-2);
+    border-radius: 8px;
+    padding: 3px;
+  }
+  .chart-tab {
+    padding: 7px 14px; font-size: 12px;
+    border-radius: 6px; color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    transition: background .18s, color .18s;
+  }
+  .chart-tab.active { background: rgba(255,255,255,0.08); color: #fff; }
+
+  .chart {
+    width: 100%; height: 280px;
+  }
+  .chart-axis {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: var(--muted-2);
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* TRADE BOX */
+  .trade-box {
+    padding: 20px;
+    position: sticky; top: 16px;
+    align-self: start;
+  }
+  .trade-box h3 {
+    margin: 0 0 14px;
+    font-size: 15px; font-weight: 500;
+  }
+  .side-toggle {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .side-btn {
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 8px;
+    padding: 12px 0;
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.85);
+    transition: background .18s, border-color .18s, color .18s;
+  }
+  .side-btn:hover { background: rgba(255,255,255,0.04); }
+  .side-btn.active.yes {
+    border-color: rgba(34,197,94,0.6);
+    background: rgba(34,197,94,0.10);
+    color: var(--green);
+  }
+  .side-btn.active.no {
+    border-color: rgba(239,68,68,0.6);
+    background: rgba(239,68,68,0.10);
+    color: var(--red);
+  }
+
+  .amount-field {
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .amount-label {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .amount-row {
+    display: flex; align-items: center; gap: 6px;
+  }
+  .amount-row input {
+    flex: 1; min-width: 0;
+    background: transparent; border: none; outline: none;
+    color: #fff;
+    font-size: 24px; font-weight: 500;
+    letter-spacing: -0.01em; padding: 0;
+    -moz-appearance: textfield;
+  }
+  .amount-row input::-webkit-outer-spin-button,
+  .amount-row input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .amount-suffix { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .presets {
+    display: flex; gap: 6px; margin-top: 10px;
+  }
+  .preset {
+    flex: 1; background: transparent;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 6px 0;
+    font-size: 11.5px; color: rgba(255,255,255,0.7);
+    transition: background .18s, color .18s;
+  }
+  .preset:hover { background: rgba(255,255,255,0.05); color: #fff; }
+
+  .trade-stats {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .trade-stat {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 9px 12px;
+  }
+  .trade-stat-label {
+    color: var(--muted);
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .trade-stat-val {
+    font-size: 16px; font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .trade-stat-val.up { color: var(--green); }
+
+  .trade-cta {
+    width: 100%;
+    background: #fff; color: #000;
+    border-radius: 8px;
+    padding: 12px 0;
+    font-size: 14px; font-weight: 500;
+    transition: background .18s;
+  }
+  .trade-cta:hover { background: #f0f0f0; }
+  .trade-foot {
+    text-align: center;
+    color: var(--muted-2);
+    font-size: 11.5px;
+    margin-top: 8px;
+  }
+
+  /* INFO ROW */
+  .info-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    margin-top: 16px;
+  }
+  .info-card { padding: 18px 22px; }
+  .info-card .stat-label { margin-bottom: 8px; }
+  .info-card .stat-val { font-size: 18px; }
+
+  ::selection { background: rgba(255,255,255,0.2); }
+</style>
+</head>
+<body>
+  <main class="page" data-screen-label="03 Event">
+    <header class="topbar">
+      <a class="logo" href="dashboard.html">
+        <span class="logo-icon" aria-hidden="true"></span>
+        ECLIPSE
+      </a>
+      <nav class="top-right">
+        <a href="dashboard.html">DASHBOARD</a>
+        <a href="#">EXPLORE</a>
+        <a href="#">MY BETS</a>
+      </nav>
+    </header>
+
+    <a class="back" href="dashboard.html">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+        <path d="M19 12H5M11 18l-6-6 6-6"/>
+      </svg>
+      Back to dashboard
+    </a>
+
+    <header class="ev-header">
+      <div>
+        <div class="ev-tag" id="ev-cat">POLITICS</div>
+        <h1 class="ev-question" id="ev-question">Loading…</h1>
+        <p class="ev-desc" id="ev-desc"></p>
+      </div>
+      <div class="ev-stats">
+        <div>
+          <div class="stat-label">YES</div>
+          <div class="stat-val up" id="hdr-yes">—</div>
+        </div>
+        <div>
+          <div class="stat-label">NO</div>
+          <div class="stat-val down" id="hdr-no">—</div>
+        </div>
+        <div>
+          <div class="stat-label">24H VOL</div>
+          <div class="stat-val" id="hdr-vol">—</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="main">
+      <section class="card chart-card">
+        <div class="chart-head">
+          <div class="chart-title">Price history</div>
+          <div class="chart-tabs" role="group" aria-label="Range">
+            <button class="chart-tab" data-range="1h">1H</button>
+            <button class="chart-tab" data-range="6h">6H</button>
+            <button class="chart-tab active" data-range="1d">1D</button>
+            <button class="chart-tab" data-range="1w">1W</button>
+            <button class="chart-tab" data-range="1m">1M</button>
+            <button class="chart-tab" data-range="all">ALL</button>
+          </div>
+        </div>
+        <svg class="chart" id="chart" viewBox="0 0 720 280" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="chart-grad" x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0" stop-color="rgba(255,255,255,0.22)"/>
+              <stop offset="1" stop-color="rgba(255,255,255,0)"/>
+            </linearGradient>
+          </defs>
+          <path id="chart-area" d="" fill="url(#chart-grad)"/>
+          <path id="chart-line" d="" fill="none" stroke="#fff" stroke-width="1.6"/>
+          <circle id="chart-dot" cx="0" cy="0" r="3.6" stroke="rgba(255,255,255,0.3)" stroke-width="3" fill="#fff"/>
+        </svg>
+        <div class="chart-axis">
+          <span id="axis-lo">0%</span>
+          <span id="axis-mid">50%</span>
+          <span id="axis-hi">100%</span>
+        </div>
+      </section>
+
+      <aside class="card trade-box">
+        <h3>Place a trade</h3>
+        <div class="side-toggle">
+          <button class="side-btn yes active" data-side="yes" id="side-yes">Yes 79%</button>
+          <button class="side-btn no" data-side="no" id="side-no">No 21%</button>
+        </div>
+
+        <div class="amount-field">
+          <div class="amount-label">Amount</div>
+          <div class="amount-row">
+            <span class="amount-suffix">$</span>
+            <input type="number" min="1" step="1" value="100" id="amount" />
+            <span class="amount-suffix">USDC</span>
+          </div>
+          <div class="presets">
+            <button class="preset" data-amt="50">$50</button>
+            <button class="preset" data-amt="200">$200</button>
+            <button class="preset" data-amt="500">$500</button>
+            <button class="preset" data-amt="1000">$1K</button>
+          </div>
+        </div>
+
+        <div class="trade-stats">
+          <div class="trade-stat">
+            <div class="trade-stat-label">Shares</div>
+            <div class="trade-stat-val" id="shares-out">126.58</div>
+          </div>
+          <div class="trade-stat">
+            <div class="trade-stat-label">Potential payout</div>
+            <div class="trade-stat-val up" id="payout-out">$126.58</div>
+          </div>
+        </div>
+
+        <button class="trade-cta" id="cta">Buy Yes</button>
+        <div class="trade-foot">Market price · static snapshot</div>
+      </aside>
+    </div>
+
+    <div class="info-row">
+      <div class="card info-card">
+        <div class="stat-label">CLOSES</div>
+        <div class="stat-val" id="info-close">Nov 3, 2026</div>
+      </div>
+      <div class="card info-card">
+        <div class="stat-label">TOTAL VOLUME</div>
+        <div class="stat-val" id="info-total">$0</div>
+      </div>
+      <div class="card info-card">
+        <div class="stat-label">LIQUIDITY</div>
+        <div class="stat-val" id="info-liq">$0</div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Event catalog matches the trending cards in dashboard.html.
+    const EVENTS = {
+      "house2026": {
+        cat: "POLITICS",
+        question: "Will Democrats win the House in 2026?",
+        desc: "Will the Democratic Party take control of the US House of Representatives in the 2026 midterm elections?",
+        yes: 0.79, no: 0.21,
+        vol24h: "$42.18M", total: "$184.6M", liquidity: "$12.4M",
+        close: "Nov 3, 2026",
+        // 24 synthetic points climbing roughly from 0.55 -> 0.79
+        history: [0.56,0.55,0.58,0.59,0.61,0.60,0.63,0.65,0.64,0.67,0.69,0.68,0.71,0.72,0.74,0.73,0.76,0.75,0.77,0.78,0.77,0.78,0.79,0.79],
+      },
+      "btc150k": {
+        cat: "ECONOMY",
+        question: "Will Bitcoin hit $150k by end of 2026?",
+        desc: "Resolves YES if BTC trades at or above $150,000 on any major exchange before Dec 31, 2026 23:59 UTC.",
+        yes: 0.47, no: 0.53,
+        vol24h: "$18.90M", total: "$76.2M", liquidity: "$4.9M",
+        close: "Dec 31, 2026",
+        history: [0.62,0.60,0.58,0.55,0.52,0.54,0.50,0.48,0.51,0.49,0.47,0.45,0.43,0.45,0.44,0.46,0.45,0.47,0.48,0.46,0.47,0.46,0.47,0.47],
+      },
+      "nvidia": {
+        cat: "TECHNOLOGY",
+        question: "Will NVIDIA be largest company end of June?",
+        desc: "Resolves YES if NVIDIA's market cap is the highest of any publicly-traded company as of market close on Jun 30, 2026.",
+        yes: 0.86, no: 0.14,
+        vol24h: "$9.61M", total: "$31.8M", liquidity: "$2.1M",
+        close: "Jun 30, 2026",
+        history: [0.68,0.70,0.72,0.71,0.74,0.76,0.75,0.78,0.79,0.81,0.80,0.82,0.83,0.82,0.84,0.85,0.84,0.86,0.85,0.86,0.87,0.86,0.86,0.86],
+      },
+      "brazil": {
+        cat: "WORLD",
+        question: "Will Lula win the 2026 Brazil Presidential Election?",
+        desc: "Resolves YES if Luiz Inácio Lula da Silva wins the Brazilian presidential election scheduled for October 2026.",
+        yes: 0.43, no: 0.57,
+        vol24h: "$6.42M", total: "$22.4M", liquidity: "$1.6M",
+        close: "Oct 25, 2026",
+        history: [0.52,0.51,0.50,0.48,0.47,0.46,0.48,0.47,0.45,0.44,0.46,0.45,0.43,0.42,0.44,0.43,0.41,0.43,0.42,0.44,0.43,0.42,0.43,0.43],
+      },
+    };
+
+    // Get current event from ?id= or default to house2026
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id') || 'house2026';
+    const ev = EVENTS[id] || EVENTS.house2026;
+
+    let side = 'yes';
+    const sidePrice = () => side === 'yes' ? ev.yes : ev.no;
+
+    function fmt(n) {
+      return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Populate header + info
+    document.title = 'Eclipse — ' + ev.question;
+    document.getElementById('ev-cat').textContent = ev.cat;
+    document.getElementById('ev-question').textContent = ev.question;
+    document.getElementById('ev-desc').textContent = ev.desc;
+    document.getElementById('hdr-yes').textContent = Math.round(ev.yes * 100) + '%';
+    document.getElementById('hdr-no').textContent  = Math.round(ev.no * 100) + '%';
+    document.getElementById('hdr-vol').textContent = ev.vol24h;
+    document.getElementById('side-yes').textContent = 'Yes ' + Math.round(ev.yes * 100) + '%';
+    document.getElementById('side-no').textContent  = 'No '  + Math.round(ev.no * 100) + '%';
+    document.getElementById('info-close').textContent = ev.close;
+    document.getElementById('info-total').textContent = ev.total;
+    document.getElementById('info-liq').textContent   = ev.liquidity;
+
+    // Render chart
+    function renderChart(points) {
+      const W = 720, H = 280;
+      const lo = Math.max(0, Math.min(...points) - 0.04);
+      const hi = Math.min(1, Math.max(...points) + 0.04);
+      const span = hi - lo || 1;
+      const stepX = W / (points.length - 1);
+      const pts = points.map((p, i) => ({
+        x: i * stepX,
+        y: H - ((p - lo) / span) * H,
+      }));
+      const line = pts.map((p, i) => (i === 0 ? 'M' : 'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+      const area = line + ' L' + W + ',' + H + ' L0,' + H + ' Z';
+      document.getElementById('chart-line').setAttribute('d', line);
+      document.getElementById('chart-area').setAttribute('d', area);
+      const dot = document.getElementById('chart-dot');
+      dot.setAttribute('cx', pts[pts.length - 1].x);
+      dot.setAttribute('cy', pts[pts.length - 1].y);
+      document.getElementById('axis-lo').textContent  = Math.round(lo * 100) + '%';
+      document.getElementById('axis-mid').textContent = Math.round((lo + hi) / 2 * 100) + '%';
+      document.getElementById('axis-hi').textContent  = Math.round(hi * 100) + '%';
+    }
+
+    // Generate range-specific synthetic data anchored to current price.
+    function dataForRange(range) {
+      const target = ev.yes;
+      const counts = { '1h': 24, '6h': 36, '1d': 48, '1w': 60, '1m': 60, 'all': 60 };
+      const swing  = { '1h': 0.015, '6h': 0.035, '1d': 0.06, '1w': 0.10, '1m': 0.18, 'all': 0.28 };
+      const n = counts[range] ?? 24;
+      const s = swing[range] ?? 0.06;
+      const seed = id.length * 17 + range.length * 31;
+      const rand = (i) => {
+        const x = Math.sin((seed + i) * 9301 + 49297) * 233280;
+        return x - Math.floor(x);
+      };
+      const start = Math.max(0.05, Math.min(0.95, target + (rand(0) - 0.5) * s * 2));
+      const out = [];
+      for (let i = 0; i < n; i++) {
+        const t = i / (n - 1);
+        const noise = (rand(i + 3) - 0.5) * s * 0.6;
+        const v = (1 - t) * start + t * target + noise;
+        out.push(Math.max(0.02, Math.min(0.98, v)));
+      }
+      out[out.length - 1] = target;
+      return out;
+    }
+
+    // Initial chart on 1D
+    renderChart(ev.history);
+
+    // Tabs
+    document.querySelectorAll('.chart-tab').forEach(t => {
+      t.addEventListener('click', () => {
+        document.querySelectorAll('.chart-tab').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        const r = t.dataset.range;
+        renderChart(r === '1d' ? ev.history : dataForRange(r));
+      });
+    });
+
+    // Side toggle
+    const sideYes = document.getElementById('side-yes');
+    const sideNo  = document.getElementById('side-no');
+    [sideYes, sideNo].forEach(btn => {
+      btn.addEventListener('click', () => {
+        side = btn.dataset.side;
+        sideYes.classList.toggle('active', side === 'yes');
+        sideNo.classList.toggle('active', side === 'no');
+        updateTrade();
+      });
+    });
+
+    // Amount + presets
+    const amount = document.getElementById('amount');
+    document.querySelectorAll('.preset').forEach(p => {
+      p.addEventListener('click', () => {
+        amount.value = p.dataset.amt;
+        updateTrade();
+      });
+    });
+    amount.addEventListener('input', updateTrade);
+
+    function updateTrade() {
+      const amt = Math.max(0, parseFloat(amount.value) || 0);
+      const price = sidePrice();
+      const shares = price > 0 ? amt / price : 0;
+      document.getElementById('shares-out').textContent = shares.toFixed(2);
+      document.getElementById('payout-out').textContent = fmt(shares); // $1 per share at resolve
+      document.getElementById('cta').textContent = 'Buy ' + (side === 'yes' ? 'Yes' : 'No');
+    }
+    updateTrade();
+
+    // CTA → just a toast-like alert
+    document.getElementById('cta').addEventListener('click', () => {
+      const amt = Math.max(0, parseFloat(amount.value) || 0);
+      alert('Order queued (demo): Buy ' + (side === 'yes' ? 'Yes' : 'No') + ' $' + amt + ' on \u201C' + ev.question + '\u201D');
+    });
+  </script>
+</body>
+</html>
